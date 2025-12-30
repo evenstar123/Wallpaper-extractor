@@ -1,0 +1,23 @@
+{
+  "name": "wallpaper-extractor",
+  "version": "1.0.0",
+  "description": "Wallpaper Engine 壁纸提取器 - 从 Wallpaper Engine 中提取壁纸资源",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": [
+    "wallpaper",
+    "wallpaper-engine",
+    "extractor"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0"
+  },
+  "dependencies": {
+    "sharp": "^0.33.1"
+  }
+}

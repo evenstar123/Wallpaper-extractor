@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:;">
+  <title>Wallpaper Engine 壁纸提取器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 标题栏拖动区域 -->
+    <div class="titlebar-drag-region"></div>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+        </div>
+        <span class="logo-text">壁纸提取器</span>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="section-title">Steam 路径</h3>
+        <div class="path-input-group">
+          <input type="text" id="steamPath" class="path-input" placeholder="选择 Wallpaper Engine 壁纸目录..." readonly>
+          <button class="icon-btn" id="browsePath" title="浏览">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+          <button class="icon-btn primary" id="autoDetect" title="自动检测">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+          </button>
+        </div>
+        <button class="btn btn-primary full-width" id="scanBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 11-9-9"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          扫描壁纸
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="section-title">输出目录</h3>
+        <div class="path-input-group">
+          <input type="text" id="outputPath" class="path-input" placeholder="选择输出目录..." readonly>
+          <button class="icon-btn" id="browseOutput" title="浏览">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section stats">
+        <div class="stat-item">
+          <span class="stat-label">已扫描</span>
+          <span class="stat-value" id="totalCount">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">已选择</span>
+          <span class="stat-value" id="selectedCount">0</span>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-secondary full-width" id="selectAllBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 11 12 14 22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          全选
+        </button>
+        <button class="btn btn-gradient full-width" id="extractBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          提取选中壁纸
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- 筛选栏 -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">全部</button>
+          <button class="filter-btn" data-filter="scene">场景</button>
+          <button class="filter-btn" data-filter="video">视频</button>
+          <button class="filter-btn" data-filter="web">网页</button>
+        </div>
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="搜索壁纸...">
+        </div>
+      </div>
+
+      <!-- 壁纸网格 -->
+      <div class="wallpaper-grid" id="wallpaperGrid">
+        <!-- 空状态 -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </div>
+          <h2>暂无壁纸</h2>
+          <p>请设置 Steam 壁纸目录并点击"扫描壁纸"</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- 预览面板 -->
+    <aside class="preview-panel" id="previewPanel">
+      <div class="preview-header">
+        <h3>壁纸预览</h3>
+        <button class="close-btn" id="closePreview">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="preview-content">
+        <div class="preview-image-container">
+          <img id="previewImage" src="" alt="预览">
+        </div>
+        <div class="preview-info">
+          <h4 id="previewTitle">壁纸标题</h4>
+          <p id="previewType" class="preview-type">场景壁纸</p>
+          <p id="previewDesc" class="preview-desc"></p>
+        </div>
+        <button class="btn btn-gradient full-width" id="extractSingleBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          提取此壁纸
+        </button>
+      </div>
+    </aside>
+
+    <!-- 加载遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p id="loadingText">正在加载...</p>
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p id="progressText" class="progress-text"></p>
+      </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
